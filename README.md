@@ -1,38 +1,54 @@
-# django-todo
-A simple todo app built with django
+# Django Todo App: Docker Deployment on AWS EC2
 
-![todo App](https://raw.githubusercontent.com/shreys7/django-todo/develop/staticfiles/todoApp.png)
-### Setup
-To get this repository, run the following command inside your git enabled terminal
-```bash
-$ git clone https://github.com/shreys7/django-todo.git
+A Django todo application containerized with Docker and deployed on an AWS EC2 instance.
+Forked from [shreys7/django-todo](https://github.com/shreys7/django-todo). The DevOps part
+(Dockerfile, image, Docker Hub, EC2 deployment) is my work.
+
+## Tools
+Git, GitHub, Docker, Docker Hub, AWS EC2, Linux (Amazon Linux 2023), Python
+
+## Workflow
+Code (GitHub) -> Dockerfile -> Docker image -> Docker Hub -> EC2 (pull + run) -> Public IP
+
+## Steps
+1. Forked and cloned the repo, ran the app locally in a virtual environment
+2. Generated `requirements.txt` using `pip freeze`
+3. Wrote a `Dockerfile` and `.dockerignore`
+4. Built the image and tested the container locally
+5. Tagged and pushed the image to Docker Hub
+6. Launched an EC2 instance (t3.micro, Amazon Linux 2023), opened ports 22 and 8000
+7. Installed Docker on EC2, pulled the image and ran the container
+
+## Commands
 ```
-You will need django to be installed in you computer to run this app. Head over to https://www.djangoproject.com/download/ for the download guide
+docker build -t django-todo .
+docker tag django-todo 27310607003/django-todo:latest
+docker push 27310607003/django-todo:latest
 
-Once you have downloaded django, go to the cloned repo directory and run the following command
-
-```bash
-$ python manage.py makemigrations
-```
-
-This will create all the migrations file (database migrations) required to run this App.
-
-Now, to apply this migrations run the following command
-```bash
-$ python manage.py migrate
-```
-
-One last step and then our todo App will be live. We need to create an admin user to run this App. On the terminal, type the following command and provide username, password and email for the admin user
-```bash
-$ python manage.py createsuperuser
-```
-
-That was pretty simple, right? Now let's make the App live. We just need to start the server now and then we can start using our simple todo App. Start the server by following command
-
-```bash
-$ python manage.py runserver
+# on EC2
+sudo docker pull 27310607003/django-todo:latest
+sudo docker run -d -p 8000:8000 27310607003/django-todo:latest
 ```
 
-Once the server is hosted, head over to http://127.0.0.1:8000/todos for the App.
+## Screenshots
+![EC2 running](docs/screenshots/01-ec2-running.png)
+![Security group](docs/screenshots/02-security-group.jpg)
+![docker ps on EC2](docs/screenshots/03-docker-ps.jpg)
+![App live](docs/screenshots/04-app-live.jpg)
+![Docker Hub](docs/screenshots/05-docker-hub.jpg)
 
-Cheers and Happy Coding :)
+## Problems I faced and fixed
+- `DisallowedHost` on EC2: added the host to `ALLOWED_HOSTS`, rebuilt and pushed the image
+- `COPY requires at least two arguments`: Dockerfile line was missing the destination
+- `tag does not exist` on push: forgot to run `docker tag` first
+- Docker engine 500 error and DNS errors: restarted Docker Desktop, fixed network/DNS
+
+## Notes
+- The EC2 public IP changes when the instance is stopped and started
+- `ALLOWED_HOSTS = ['*']` is for testing only
+- SQLite is inside the container, so data is lost if the container is removed
+
+## Next steps
+Jenkins CI/CD pipeline, Elastic Load Balancer, RDS
+
+Author: Mohammad Faizan Shaikh
