@@ -1,0 +1,33 @@
+pipeline {
+  agent any
+  environment {
+    IMAGE = '27310607003/django-todo'
+  }
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+    stage('Build') {
+      steps { sh 'docker build -t $IMAGE:latest -t $IMAGE:$BUILD_NUMBER .' }
+    }
+    stage('Push') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+          sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+          sh 'docker push $IMAGE:latest'
+          sh 'docker push $IMAGE:$BUILD_NUMBER'
+        }
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh 'docker stop django-todo || true'
+        sh 'docker rm django-todo || true'
+        sh 'docker run -d --name django-todo -p 8000:8000 $IMAGE:latest'
+      }
+    }
+  }
+  post {
+    always { sh 'docker logout || true' }
+  }
+}
