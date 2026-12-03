@@ -99,4 +99,6 @@ Next steps
 
 GitHub webhook (auto build on push), Elastic IP, Elastic Load Balancer, RDS, Nexus
 
+Auto Build test.
+
 Author: Mohammad Faizan Shaikh
